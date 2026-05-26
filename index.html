@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>UNODC TRACK Monitor</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;900&display=swap');
+:root{
+  --bg:#0b0f1a;--surface:#141927;--surface2:#1c2438;
+  --accent:#00d4aa;--accent2:#4f9cf9;--accent3:#f9a84f;
+  --danger:#f96b6b;--text:#e8edf5;--muted:#7a8599;--border:#222c3f;
+  --r:12px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Inter',system-ui,sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+
+/* top bar */
+.topbar{
+  display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px;
+  padding:20px 32px;border-bottom:1px solid var(--border);
+  background:linear-gradient(135deg,#0e1420,#141927);
+  position:sticky;top:0;z-index:100;
+}
+.topbar-left .eyebrow{font-size:10px;letter-spacing:2.5px;text-transform:uppercase;color:var(--accent);margin-bottom:4px}
+.topbar-left h1{font-size:20px;font-weight:900;background:linear-gradient(120deg,#fff,var(--accent));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.topbar-right{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+
+/* buttons */
+.btn{
+  display:inline-flex;align-items:center;gap:6px;padding:8px 18px;border-radius:99px;
+  font-size:13px;font-weight:600;cursor:pointer;border:none;transition:.15s;text-decoration:none;
+}
+.btn-primary{background:var(--accent);color:#0b0f1a}
+.btn-primary:hover{background:#00bfa0}
+.btn-ghost{background:transparent;color:var(--muted);border:1px solid var(--border)}
+.btn-ghost:hover{color:var(--text);border-color:var(--muted)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+
+/* kpi row */
+.kpi-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px;padding:24px 32px 0}
+.kpi{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:18px;position:relative;overflow:hidden}
+.kpi::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:var(--c,var(--accent))}
+.kpi .lbl{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:1.5px;color:var(--muted);margin-bottom:8px}
+.kpi .val{font-size:32px;font-weight:900;color:var(--c,var(--accent));line-height:1}
+.kpi .sub{margin-top:5px;font-size:11px;color:var(--muted)}
+
+/* search / filter */
+.toolbar{display:flex;align-items:center;gap:12px;padding:20px 32px;flex-wrap:wrap}
+.search-box{
+  flex:1;min-width:200px;max-width:400px;
+  background:var(--surface);border:1px solid var(--border);border-radius:99px;
+  padding:9px 16px;font-size:13px;color:var(--text);outline:none;
+}
+.search-box::placeholder{color:var(--muted)}
+.search-box:focus{border-color:var(--accent)}
+.filter-sel{
+  background:var(--surface);border:1px solid var(--border);border-radius:99px;
+  padding:9px 14px;font-size:13px;color:var(--text);outline:none;cursor:pointer;
+}
+
+/* publication grid */
+.pub-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:18px;padding:0 32px 40px}
+
+.pub-card{
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--r);
+  padding:20px;display:flex;flex-direction:column;gap:12px;
+  transition:.15s;text-decoration:none;color:inherit;position:relative;overflow:hidden;
+}
+.pub-card::before{
+  content:'';position:absolute;top:0;left:0;bottom:0;width:3px;
+  background:var(--accent);opacity:0;transition:.15s;
+}
+.pub-card:hover{border-color:rgba(0,212,170,.35);transform:translateY(-2px);box-shadow:0 8px 32px rgba(0,0,0,.3)}
+.pub-card:hover::before{opacity:1}
+.pub-card.is-new::before{opacity:1}
+
+.pub-badge{
+  position:absolute;top:14px;right:14px;
+  padding:3px 10px;border-radius:99px;font-size:10px;font-weight:700;letter-spacing:1px;
+  background:rgba(0,212,170,.12);border:1px solid rgba(0,212,170,.4);color:var(--accent);
+  text-transform:uppercase;
+}
+
+.pub-title{font-size:15px;font-weight:700;line-height:1.4;color:var(--text);padding-right:50px}
+.pub-summary{font-size:12px;color:var(--muted);line-height:1.6;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+
+.pub-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:2px}
+.tag{display:inline-flex;align-items:center;padding:3px 10px;border-radius:99px;font-size:11px;background:var(--surface2);border:1px solid var(--border);color:var(--muted)}
+.tag.year{color:var(--accent2);border-color:rgba(79,156,249,.3)}
+.tag.type{color:var(--accent3);border-color:rgba(249,168,79,.3)}
+.tag.country{color:#a78bfa;border-color:rgba(167,139,250,.3)}
+
+.pub-footer{
+  display:flex;align-items:center;justify-content:space-between;
+  border-top:1px solid var(--border);padding-top:12px;margin-top:4px;
+}
+.infogram-btn{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:7px 16px;border-radius:99px;font-size:12px;font-weight:600;
+  background:rgba(0,212,170,.1);border:1px solid rgba(0,212,170,.3);color:var(--accent);
+  cursor:pointer;transition:.15s;text-decoration:none;
+}
+.infogram-btn:hover{background:rgba(0,212,170,.2);border-color:var(--accent)}
+.src-link{font-size:11px;color:var(--muted);text-decoration:none}
+.src-link:hover{color:var(--accent)}
+
+/* alert banner */
+.alert{display:flex;align-items:center;gap:12px;padding:12px 32px;font-size:13px}
+.alert.demo{background:rgba(249,168,79,.08);border-bottom:1px solid rgba(249,168,79,.2);color:var(--accent3)}
+.alert.running{background:rgba(0,212,170,.08);border-bottom:1px solid rgba(0,212,170,.2);color:var(--accent)}
+.alert .spin{width:14px;height:14px;border:2px solid currentColor;border-top-color:transparent;border-radius:50%;animation:spin .7s linear infinite;flex-shrink:0}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* empty state */
+.empty{text-align:center;padding:60px 32px;color:var(--muted);font-size:14px}
+
+/* toast */
+#toast{
+  position:fixed;bottom:24px;right:24px;
+  background:var(--surface2);border:1px solid var(--border);
+  border-radius:10px;padding:14px 20px;font-size:13px;color:var(--text);
+  box-shadow:0 8px 32px rgba(0,0,0,.4);transform:translateY(80px);opacity:0;
+  transition:.3s;z-index:999;max-width:300px;
+}
+#toast.show{transform:translateY(0);opacity:1}
+
+@media(max-width:600px){
+  .kpi-row,.pub-grid,.toolbar{padding-left:16px;padding-right:16px}
+  .topbar{padding:14px 16px}
+}
+</style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<div class="topbar">
+  <div class="topbar-left">
+    <div class="eyebrow">UNODC TRACK — Publication Monitor</div>
+    <h1>Publications Dashboard</h1>
+  </div>
+  <div class="topbar-right">
+    <span style="font-size:12px;color:var(--muted)">
+      {% if last_checked %}Last checked {{ last_checked[:10] }}{% else %}Never checked{% endif %}
+    </span>
+    <button class="btn btn-primary" id="refreshBtn" onclick="triggerRefresh()">
+      ↻ Refresh
+    </button>
+    <a class="btn btn-ghost" href="https://track.unodc.org/track/en/track/track-search-page.html?filters=%7B%22filters%22%3A%5B%5D%2C%22sortings%22%3A%5B%7B%22fieldName%22%3A%22literatureAbstract.bibliographicReference.year_s1%22%2C%22dir%22%3A%22desc%22%7D%2C%7B%22fieldName%22%3A%22literatureAbstract.title_s1%22%2C%22dir%22%3A%22asc%22%7D%5D%7D" target="_blank">
+      ↗ Open TRACK
+    </a>
+  </div>
+</div>
+
+<!-- BANNERS -->
+{% if is_demo %}
+<div class="alert demo">
+  <strong>Demo mode</strong> — showing sample publications. Click <strong>Refresh</strong> to fetch live data from UNODC TRACK.
+</div>
+{% endif %}
+{% if scrape_status.running %}
+<div class="alert running" id="runningBanner">
+  <div class="spin"></div>
+  Scraping UNODC TRACK… this may take 30–60 seconds.
+</div>
+{% endif %}
+
+<!-- KPIs -->
+<div class="kpi-row">
+  <div class="kpi" style="--c:var(--accent)">
+    <div class="lbl">Total Publications</div>
+    <div class="val" id="kpiTotal">{{ total }}</div>
+    <div class="sub">On this TRACK page</div>
+  </div>
+  <div class="kpi" style="--c:var(--accent2)">
+    <div class="lbl">New This Week</div>
+    <div class="val">{{ new_count }}</div>
+    <div class="sub">Since last check</div>
+  </div>
+  <div class="kpi" style="--c:var(--accent3)">
+    <div class="lbl">Countries Covered</div>
+    <div class="val">{{ publications | map(attribute='countries') | sum(start=[]) | unique | list | length }}</div>
+    <div class="sub">Unique nations / regions</div>
+  </div>
+  <div class="kpi" style="--c:var(--danger)">
+    <div class="lbl">With Infographic</div>
+    <div class="val">{{ publications | selectattr('enriched') | list | length }}</div>
+    <div class="sub">AI-extracted data</div>
+  </div>
+</div>
+
+<!-- TOOLBAR -->
+<div class="toolbar">
+  <input class="search-box" id="searchInput" type="text" placeholder="Search by title, country, topic…" oninput="filterCards()"/>
+  <select class="filter-sel" id="typeFilter" onchange="filterCards()">
+    <option value="">All types</option>
+    {% set types = publications | map(attribute='doc_type') | reject('equalto', '') | reject('none') | unique | list %}
+    {% for t in types %}<option value="{{ t }}">{{ t }}</option>{% endfor %}
+  </select>
+  <select class="filter-sel" id="yearFilter" onchange="filterCards()">
+    <option value="">All years</option>
+    {% set years = publications | map(attribute='year') | reject('none') | unique | sort(reverse=True) | list %}
+    {% for y in years %}<option value="{{ y }}">{{ y }}</option>{% endfor %}
+  </select>
+  <span id="countLabel" style="font-size:12px;color:var(--muted);margin-left:4px;"></span>
+</div>
+
+<!-- PUBLICATION GRID -->
+<div class="pub-grid" id="pubGrid">
+{% for pub in publications %}
+<a class="pub-card {% if pub.is_new %}is-new{% endif %}"
+   href="/publication/{{ pub.id }}"
+   data-title="{{ pub.title | lower }}"
+   data-type="{{ pub.doc_type or '' }}"
+   data-year="{{ pub.year or '' }}"
+   data-countries="{{ (pub.countries or []) | join(' ') | lower }}"
+   data-topics="{{ (pub.topics or []) | join(' ') | lower }}">
+
+  {% if pub.is_new %}<div class="pub-badge">New</div>{% endif %}
+
+  <div class="pub-title">{{ pub.title }}</div>
+
+  {% set summary = pub.extracted.summary if pub.extracted else pub.abstract %}
+  {% if summary %}
+  <div class="pub-summary">{{ summary }}</div>
+  {% endif %}
+
+  <div class="pub-tags">
+    {% if pub.year %}<span class="tag year">{{ pub.year }}</span>{% endif %}
+    {% if pub.doc_type %}<span class="tag type">{{ pub.doc_type }}</span>{% endif %}
+    {% for c in (pub.countries or [])[:3] %}<span class="tag country">{{ c }}</span>{% endfor %}
+  </div>
+
+  <div class="pub-footer">
+    <span class="infogram-btn">
+      📊 View Infographic
+    </span>
+    {% if pub.url %}
+    <a class="src-link" href="{{ pub.url }}" target="_blank" onclick="event.stopPropagation()">
+      Source ↗
+    </a>
+    {% endif %}
+  </div>
+</a>
+{% endfor %}
+</div>
+
+<div class="empty" id="emptyState" style="display:none">No publications match your search.</div>
+
+<!-- TOAST -->
+<div id="toast"></div>
+
+<script>
+function filterCards() {
+  const q = document.getElementById('searchInput').value.toLowerCase();
+  const type = document.getElementById('typeFilter').value;
+  const year = document.getElementById('yearFilter').value;
+  let visible = 0;
+  document.querySelectorAll('.pub-card').forEach(card => {
+    const titleMatch = !q || card.dataset.title.includes(q)
+      || card.dataset.countries.includes(q)
+      || card.dataset.topics.includes(q);
+    const typeMatch = !type || card.dataset.type === type;
+    const yearMatch = !year || card.dataset.year === year;
+    const show = titleMatch && typeMatch && yearMatch;
+    card.style.display = show ? '' : 'none';
+    if (show) visible++;
+  });
+  document.getElementById('emptyState').style.display = visible === 0 ? 'block' : 'none';
+  document.getElementById('countLabel').textContent = visible + ' shown';
+}
+
+function showToast(msg, duration = 3500) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), duration);
+}
+
+function triggerRefresh() {
+  const btn = document.getElementById('refreshBtn');
+  btn.disabled = true;
+  btn.textContent = '↻ Refreshing…';
+
+  fetch('/refresh', {method: 'POST'})
+    .then(r => r.json())
+    .then(d => {
+      if (d.status === 'already_running') {
+        showToast('Scrape already running…');
+      } else {
+        showToast('Scrape started — page will reload in 60s');
+        setTimeout(() => location.reload(), 60000);
+      }
+      btn.disabled = false;
+      btn.textContent = '↻ Refresh';
+    })
+    .catch(() => {
+      showToast('Refresh failed — check the console');
+      btn.disabled = false;
+      btn.textContent = '↻ Refresh';
+    });
+}
+
+// Poll status while scrape is running
+{% if scrape_status.running %}
+(function poll() {
+  fetch('/status').then(r=>r.json()).then(d => {
+    if (!d.scrape_running) {
+      location.reload();
+    } else {
+      setTimeout(poll, 4000);
+    }
+  }).catch(() => setTimeout(poll, 6000));
+})();
+{% endif %}
+
+// Initial count
+filterCards();
+</script>
+</body>
+</html>

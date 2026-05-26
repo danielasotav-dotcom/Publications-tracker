@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>{{ pub.title }} — Infographic</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;900&display=swap');
+:root{
+  --bg:#0b0f1a;--surface:#141927;--surface2:#1c2438;
+  --accent:#00d4aa;--accent2:#4f9cf9;--accent3:#f9a84f;
+  --danger:#f96b6b;--purple:#a78bfa;
+  --text:#e8edf5;--muted:#7a8599;--border:#222c3f;--r:14px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Inter',system-ui,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;padding-bottom:60px}
+
+/* ── nav ── */
+.nav{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:16px 32px;border-bottom:1px solid var(--border);
+  background:var(--surface);position:sticky;top:0;z-index:100;
+}
+.back-btn{
+  display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;
+  color:var(--muted);text-decoration:none;padding:7px 14px;border-radius:99px;
+  border:1px solid var(--border);transition:.15s;
+}
+.back-btn:hover{color:var(--text);border-color:var(--muted)}
+.nav-actions{display:flex;align-items:center;gap:10px}
+.btn{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:7px 16px;border-radius:99px;font-size:13px;font-weight:600;
+  cursor:pointer;border:none;text-decoration:none;transition:.15s;
+}
+.btn-accent{background:rgba(0,212,170,.12);border:1px solid rgba(0,212,170,.3);color:var(--accent)}
+.btn-accent:hover{background:rgba(0,212,170,.22);border-color:var(--accent)}
+.btn-ghost{background:transparent;border:1px solid var(--border);color:var(--muted)}
+.btn-ghost:hover{color:var(--text);border-color:var(--muted)}
+
+/* ── hero ── */
+.hero{
+  background:linear-gradient(135deg,#0e1420 0%,#141927 50%,#0f1d2e 100%);
+  border-bottom:1px solid var(--border);
+  padding:40px 32px 32px;
+  position:relative;overflow:hidden;
+}
+.hero::before{
+  content:'';position:absolute;top:-80px;right:-80px;
+  width:400px;height:400px;border-radius:50%;
+  background:radial-gradient(circle,rgba(0,212,170,.08),transparent 70%);
+  pointer-events:none;
+}
+.hero-eyebrow{font-size:10px;letter-spacing:2.5px;text-transform:uppercase;color:var(--accent);margin-bottom:12px}
+.hero-title{
+  font-size:clamp(18px,3.5vw,32px);font-weight:900;line-height:1.25;
+  max-width:780px;
+  background:linear-gradient(135deg,#fff 40%,var(--accent));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+.hero-meta{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.hero-tag{
+  display:inline-flex;align-items:center;gap:5px;padding:5px 14px;border-radius:99px;
+  font-size:12px;font-weight:600;
+}
+.hero-tag.year{background:rgba(79,156,249,.1);border:1px solid rgba(79,156,249,.3);color:var(--accent2)}
+.hero-tag.type{background:rgba(249,168,79,.1);border:1px solid rgba(249,168,79,.3);color:var(--accent3)}
+.hero-tag.authors{background:var(--surface2);border:1px solid var(--border);color:var(--muted)}
+
+/* ── key finding banner ── */
+.key-finding{
+  margin:24px 32px 0;
+  background:rgba(0,212,170,.07);border:1px solid rgba(0,212,170,.2);
+  border-radius:var(--r);padding:18px 22px;
+  display:flex;align-items:flex-start;gap:14px;
+}
+.key-finding .icon{font-size:22px;flex-shrink:0;margin-top:1px}
+.key-finding .label{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--accent);margin-bottom:5px;font-weight:700}
+.key-finding .text{font-size:15px;font-weight:600;color:var(--text);line-height:1.5}
+
+/* ── grid ── */
+.grid-wrap{padding:24px 32px 0;display:grid;gap:18px}
+.grid-2{grid-template-columns:1fr 1fr}
+.grid-3{grid-template-columns:1fr 1fr 1fr}
+@media(max-width:900px){.grid-2,.grid-3{grid-template-columns:1fr}}
+
+/* ── card ── */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:22px;overflow:hidden}
+.card-label{
+  font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;
+  color:var(--muted);margin-bottom:16px;display:flex;align-items:center;gap:8px;
+}
+.card-label .dot{width:8px;height:8px;border-radius:50%;background:var(--accent);flex-shrink:0}
+.card.full{grid-column:1/-1}
+
+/* ── summary ── */
+.summary-text{font-size:14px;line-height:1.8;color:#b0bac8}
+
+/* ── statistics ── */
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px}
+.stat-item{
+  background:var(--surface2);border:1px solid var(--border);border-radius:10px;
+  padding:16px;position:relative;overflow:hidden;
+}
+.stat-item::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:var(--c,var(--accent))}
+.stat-value{font-size:26px;font-weight:900;color:var(--c,var(--accent));line-height:1;margin-bottom:5px}
+.stat-label{font-size:13px;font-weight:600;color:var(--text);margin-bottom:4px}
+.stat-context{font-size:11px;color:var(--muted);line-height:1.5}
+
+/* ── chart ── */
+.chart-wrap{position:relative;height:220px}
+
+/* ── countries ── */
+.country-cloud{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.c-pill{
+  padding:6px 16px;border-radius:99px;font-size:13px;font-weight:500;
+  transition:.15s;
+}
+.c-pill.l1{font-size:17px;background:rgba(167,139,250,.12);border:1px solid rgba(167,139,250,.35);color:var(--purple)}
+.c-pill.l2{font-size:14px;background:rgba(79,156,249,.1);border:1px solid rgba(79,156,249,.3);color:var(--accent2)}
+.c-pill.l3{font-size:12px;background:var(--surface2);border:1px solid var(--border);color:var(--muted)}
+.c-pill:hover{transform:scale(1.06)}
+
+/* ── topics ── */
+.topic-chip{
+  display:inline-flex;align-items:center;padding:5px 14px;border-radius:99px;
+  font-size:12px;font-weight:500;background:var(--surface2);border:1px solid var(--border);color:var(--muted);
+}
+
+/* ── status indicator ── */
+.enrich-bar{
+  display:flex;align-items:center;justify-content:center;gap:12px;
+  padding:14px 32px;background:rgba(249,168,79,.06);border-bottom:1px solid rgba(249,168,79,.15);
+  font-size:13px;color:var(--accent3);
+}
+.enrich-btn{
+  padding:6px 16px;border-radius:99px;font-size:12px;font-weight:600;cursor:pointer;border:none;
+  background:rgba(249,168,79,.15);border:1px solid rgba(249,168,79,.3);color:var(--accent3);
+  transition:.15s;
+}
+.enrich-btn:hover{background:rgba(249,168,79,.28)}
+
+/* ── source link ── */
+.source-card{
+  background:var(--surface2);border:1px solid var(--border);border-radius:10px;
+  padding:16px 20px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;
+}
+.source-url{font-size:12px;color:var(--muted);word-break:break-all}
+.source-link-btn{
+  display:inline-flex;align-items:center;gap:6px;padding:7px 16px;border-radius:99px;
+  font-size:12px;font-weight:600;background:var(--accent);color:#0b0f1a;
+  text-decoration:none;white-space:nowrap;flex-shrink:0;
+}
+
+@media(max-width:600px){
+  .hero,.grid-wrap,.key-finding{padding-left:16px;padding-right:16px}
+  .nav{padding:12px 16px}
+}
+
+@media print{
+  .nav,.enrich-bar,.nav-actions{display:none}
+  body{background:#fff;color:#000}
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="nav">
+  <a class="back-btn" href="/">← All Publications</a>
+  <div class="nav-actions">
+    {% if pub.url %}
+    <a class="btn btn-ghost" href="{{ pub.url }}" target="_blank">Source ↗</a>
+    {% endif %}
+    <button class="btn btn-accent" onclick="window.print()">🖨 Print</button>
+  </div>
+</nav>
+
+<!-- ENRICH PROMPT (shown if not yet enriched) -->
+{% set has_data = pub.extracted and pub.extracted.statistics %}
+{% if not has_data %}
+<div class="enrich-bar" id="enrichBar">
+  ⚡ This publication has not been enriched yet — no statistics or summary available.
+  <button class="enrich-btn" onclick="enrichNow()">Run AI Extraction</button>
+</div>
+{% endif %}
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-eyebrow">UNODC TRACK · Publication Infographic</div>
+  <h1 class="hero-title">{{ pub.extracted.title if pub.extracted and pub.extracted.title else pub.title }}</h1>
+  <div class="hero-meta">
+    {% if pub.year %}<span class="hero-tag year">📅 {{ pub.year }}</span>{% endif %}
+    {% set dt = pub.extracted.doc_type if pub.extracted and pub.extracted.doc_type else pub.doc_type %}
+    {% if dt %}<span class="hero-tag type">📄 {{ dt }}</span>{% endif %}
+    {% for author in (pub.authors or [])[:3] %}
+    <span class="hero-tag authors">✍ {{ author }}</span>
+    {% endfor %}
+  </div>
+</div>
+
+<!-- KEY FINDING BANNER -->
+{% set kf = pub.extracted.key_finding if pub.extracted and pub.extracted.key_finding else None %}
+{% if kf %}
+<div class="key-finding">
+  <div class="icon">💡</div>
+  <div>
+    <div class="label">Key Finding</div>
+    <div class="text">{{ kf }}</div>
+  </div>
+</div>
+{% endif %}
+
+<!-- ── SECTION 1: Summary + Countries ── -->
+<div class="grid-wrap grid-2">
+
+  <div class="card">
+    <div class="card-label"><span class="dot" style="background:var(--accent2)"></span>Executive Summary</div>
+    {% set summary = pub.extracted.summary if pub.extracted and pub.extracted.summary else pub.abstract %}
+    {% if summary %}
+    <p class="summary-text">{{ summary }}</p>
+    {% else %}
+    <p class="summary-text" style="color:var(--muted)">No summary available — click Run AI Extraction above.</p>
+    {% endif %}
+  </div>
+
+  <div class="card">
+    <div class="card-label"><span class="dot" style="background:var(--purple)"></span>Countries &amp; Regions Covered</div>
+    {% set countries = pub.extracted.countries if pub.extracted and pub.extracted.countries else pub.countries %}
+    {% if countries %}
+    <div class="country-cloud">
+      {% for c in countries %}
+      <span class="c-pill {{ 'l1' if loop.index0 < 2 else ('l2' if loop.index0 < 6 else 'l3') }}">{{ c }}</span>
+      {% endfor %}
+    </div>
+    {% else %}
+    <p style="color:var(--muted);font-size:13px">No country data available yet.</p>
+    {% endif %}
+  </div>
+
+</div>
+
+<!-- ── SECTION 2: Statistics ── -->
+{% set stats = pub.extracted.statistics if pub.extracted and pub.extracted.statistics else [] %}
+{% if stats %}
+<div class="grid-wrap" style="grid-template-columns:1fr">
+  <div class="card">
+    <div class="card-label"><span class="dot" style="background:var(--accent)"></span>Key Statistics</div>
+    <div class="stat-grid">
+      {% set stat_colors = ['var(--accent)','var(--accent2)','var(--accent3)','var(--danger)','var(--purple)','var(--accent)','var(--accent2)','var(--accent3)'] %}
+      {% for stat in stats %}
+      <div class="stat-item" style="--c:{{ stat_colors[loop.index0 % stat_colors|length] }}">
+        <div class="stat-value">{{ stat.value }}</div>
+        <div class="stat-label">{{ stat.label }}</div>
+        <div class="stat-context">{{ stat.context }}</div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endif %}
+
+<!-- ── SECTION 3: Charts (bar chart of stat values if parseable + topics) ── -->
+<div class="grid-wrap grid-2">
+
+  {% if stats %}
+  <div class="card">
+    <div class="card-label"><span class="dot" style="background:var(--accent3)"></span>Statistics Overview</div>
+    <div class="chart-wrap">
+      <canvas id="statsChart"></canvas>
+    </div>
+  </div>
+  {% endif %}
+
+  <div class="card {% if not stats %}full{% endif %}">
+    <div class="card-label"><span class="dot" style="background:var(--accent2)"></span>Topics &amp; Themes</div>
+    {% set topics = pub.extracted.topics if pub.extracted and pub.extracted.topics else pub.topics %}
+    {% if topics %}
+    <div style="display:flex;flex-wrap:wrap;gap:8px">
+      {% for t in topics %}
+      <span class="topic-chip">{{ t }}</span>
+      {% endfor %}
+    </div>
+    {% else %}
+    <p style="color:var(--muted);font-size:13px">No topic data available.</p>
+    {% endif %}
+  </div>
+
+</div>
+
+<!-- ── SECTION 4: Source ── -->
+{% if pub.url or pub.pdf_url %}
+<div class="grid-wrap" style="grid-template-columns:1fr">
+  <div class="card">
+    <div class="card-label"><span class="dot" style="background:var(--muted)"></span>Source Document</div>
+    <div class="source-card">
+      <div>
+        <div style="font-size:13px;font-weight:600;color:var(--text);margin-bottom:4px">UNODC TRACK Publication</div>
+        <div class="source-url">{{ pub.url or pub.pdf_url }}</div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        {% if pub.url %}
+        <a class="source-link-btn" href="{{ pub.url }}" target="_blank">View Publication ↗</a>
+        {% endif %}
+        {% if pub.pdf_url %}
+        <a class="source-link-btn" href="{{ pub.pdf_url }}" target="_blank" style="background:var(--surface2);color:var(--accent2);border:1px solid rgba(79,156,249,.3)">Download PDF ↗</a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endif %}
+
+<script>
+// ── Statistics bar chart ──────────────────────────────────────────────────
+{% if stats %}
+const rawStats = {{ stats | tojson }};
+
+// Try to extract numeric values for chart
+function parseValue(v) {
+  if (!v) return null;
+  const clean = String(v).replace(/[,%$€£¥\s]/g,'').replace(/[<>≥≤~]/g,'');
+  // Handle T/B/M/K suffixes
+  const m = clean.match(/^([\d.]+)\s*([TBMKtbmk]?)$/);
+  if (!m) return null;
+  const n = parseFloat(m[1]);
+  const s = m[2].toUpperCase();
+  if (s==='T') return n * 1e12;
+  if (s==='B') return n * 1e9;
+  if (s==='M') return n * 1e6;
+  if (s==='K') return n * 1e3;
+  return n;
+}
+
+const chartable = rawStats.filter(s => parseValue(s.value) !== null).slice(0,8);
+const barColors = ['#00d4aa','#4f9cf9','#f9a84f','#f96b6b','#a78bfa','#34d399','#fb923c','#60a5fa'];
+
+if (chartable.length > 0) {
+  new Chart(document.getElementById('statsChart'), {
+    type: 'bar',
+    data: {
+      labels: chartable.map(s => s.label.length > 22 ? s.label.slice(0,22)+'…' : s.label),
+      datasets: [{
+        label: 'Value',
+        data: chartable.map(s => parseValue(s.value)),
+        backgroundColor: barColors.slice(0, chartable.length).map(c => c + 'aa'),
+        borderColor: barColors.slice(0, chartable.length),
+        borderWidth: 1,
+        borderRadius: 6,
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      indexAxis: 'y',
+      plugins: {
+        legend: {display: false},
+        tooltip: {
+          callbacks: {
+            label: (ctx) => {
+              const s = chartable[ctx.dataIndex];
+              return ` ${s.value} — ${s.context}`;
+            }
+          }
+        }
+      },
+      scales: {
+        x: {ticks:{color:'#7a8599',font:{size:10}}, grid:{color:'#1c2438'}, beginAtZero:true},
+        y: {ticks:{color:'#b0bac8',font:{size:11}}, grid:{color:'#1c2438'}}
+      }
+    }
+  });
+}
+{% endif %}
+
+// ── Enrich button ─────────────────────────────────────────────────────────
+function enrichNow() {
+  const btn = document.querySelector('.enrich-btn');
+  if (btn) {
+    btn.disabled = true;
+    btn.textContent = '⏳ Extracting…';
+  }
+  fetch('/enrich/{{ pub.id }}', {method:'POST'})
+    .then(r => r.json())
+    .then(d => {
+      if (d.status === 'ok') {
+        location.reload();
+      } else {
+        alert('Extraction failed: ' + (d.error || 'unknown error'));
+        if (btn) { btn.disabled=false; btn.textContent='Run AI Extraction'; }
+      }
+    })
+    .catch(() => {
+      alert('Request failed — is the server running?');
+      if (btn) { btn.disabled=false; btn.textContent='Run AI Extraction'; }
+    });
+}
+</script>
+
+</body>
+</html>
